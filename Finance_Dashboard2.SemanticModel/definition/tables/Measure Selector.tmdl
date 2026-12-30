@@ -1,0 +1,23 @@
+table 'Measure Selector'
+	lineageTag: 2af4a0c0-7c89-4a7d-ae15-7f58d4ca7f02
+
+	column Measure
+		lineageTag: 71bca19a-254a-45bd-aeb2-bbc5782be607
+		isNameInferred
+		sourceColumn: [Measure]
+
+	partition 'Measure Selector' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Measure", STRING,
+				    {
+				        {"Total Amount"},
+				        {"Total Fee Amount"},
+				        {"Total Tax"},
+				        {"Total Transactions"}
+				    }
+				)
+
+	annotation PBI_ResultType = Table
+

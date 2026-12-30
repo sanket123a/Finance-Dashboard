@@ -1,0 +1,8 @@
+relationship AutoDetected_5ff2501b-a61d-42b9-9cec-6d693961017c
+	fromColumn: finance_transactions.customer_id
+	toColumn: 'customers (3)'.customer_id
+
+relationship finance_transactions_transaction_date_calendar_date
+	fromColumn: finance_transactions.transaction_date
+	toColumn: calendar.date
+

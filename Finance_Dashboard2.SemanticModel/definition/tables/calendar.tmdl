@@ -1,0 +1,127 @@
+table calendar
+	lineageTag: b89a72f3-caa3-44ab-8488-c112e47ab16d
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 6e829022-b600-45b5-b197-388800bf21ce
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 56a6e6e3-f49f-4bd0-b852-1406deb39976
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: string
+		lineageTag: bcca27fe-310a-4c45-a046-510fc8dc2072
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 1079a1bf-24d0-4251-a674-3d9362d90885
+		summarizeBy: none
+		sourceColumn: quarter_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b2b599e-c647-4639-b602-bb1b544fa840
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: bf44615f-2f90-4a27-b614-4c116afdd750
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 88afa00f-064b-43b5-8c5a-4491f3fb99ab
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: year_month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: abd7cbc4-4648-4d5e-b71e-8248ed46a2e7
+		summarizeBy: none
+		sourceColumn: year_month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column month = FORMAT('calendar'[date],"mmm")
+		lineageTag: 658dfc7f-ff4e-4393-a52e-7d0d6f7776a2
+		summarizeBy: none
+		sortByColumn: month_number
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 32f8ddd8-d167-4af4-8c55-c2819da98043
+
+		level Year
+			lineageTag: 2560e546-d9a7-4366-8732-28e2e8d71dcc
+			column: year
+
+		level Quarter
+			lineageTag: cd2506d2-949c-4248-a458-1e2e7f72dfa5
+			column: quarter
+
+		level Month
+			lineageTag: e51cf18c-63c5-400b-bc0a-94bdf170e3da
+			column: month_name
+
+		level Date
+			lineageTag: e8e0728e-7032-4fbb-9381-be45c512f8c8
+			column: date
+
+	partition calendar = m
+		mode: import
+		source =
+				let
+				  TransactionDates = List.RemoveNulls(finance_transactions[transaction_date]),
+				  StartDate = Date.StartOfYear(List.Min(TransactionDates)),
+				  EndDate = Date.EndOfYear(List.Max(TransactionDates)),
+				  Dates = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				  DateTable = Table.TransformColumnTypes(Table.FromList(Dates, Splitter.SplitByNothing(), {"date"}), {{"date", type date}}),
+				  #"Added year" = Table.AddColumn(DateTable, "year", each Date.Year([date]), Int64.Type),
+				  #"Added quarter number" = Table.AddColumn(#"Added year", "quarter_number", each Date.QuarterOfYear([date]), Int64.Type),
+				  #"Added quarter" = Table.AddColumn(#"Added quarter number", "quarter", each "Q" & Text.From([quarter_number]), type text),
+				  #"Added month number" = Table.AddColumn(#"Added quarter", "month_number", each Date.Month([date]), Int64.Type),
+				  #"Added month name" = Table.AddColumn(#"Added month number", "month_name", each Date.ToText([date], [Format = "MMMM", Culture = "en-IN"]), type text),
+				  #"Added year month" = Table.AddColumn(#"Added month name", "year_month", each Date.ToText([date], [Format = "yyyy-MM", Culture = "en-IN"]), type text),
+				  #"Added year month sort" = Table.AddColumn(#"Added year month", "year_month_sort", each Date.Year([date]) * 100 + Date.Month([date]), Int64.Type)
+				in
+				  #"Added year month sort"
+
+	annotation PBI_ResultType = Table
+

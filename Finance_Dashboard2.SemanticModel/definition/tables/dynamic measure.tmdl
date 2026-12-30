@@ -1,0 +1,58 @@
+table 'dynamic measure'
+	lineageTag: df668b3c-5341-4966-8df6-a2e7db104f7c
+
+	column 'dynamic measure'
+		lineageTag: a5fe936c-b785-41be-9d33-4e319eb162f9
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'dynamic measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'dynamic measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dynamic measure Fields'
+		lineageTag: 0d006b08-dc21-4f6a-a2af-a9b18e835b51
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'dynamic measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dynamic measure Order'
+		formatString: 0
+		lineageTag: 15fc90c2-39b8-4f11-9791-5ce06759f22d
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dynamic_Title =
+			if('dynamic measure'[dynamic measure Order]=0,"Total Amount",
+			IF('dynamic measure'[dynamic measure Order]=1,"Total Fee Amount",
+			if('dynamic measure'[dynamic measure Order]=2,"Total Tax",
+			if('dynamic measure'[dynamic measure Order]=3,"Total Transactions","Others"))))
+		lineageTag: 6e5bc263-3301-455b-9f5b-2ab14d196656
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dynamic measure' = calculated
+		mode: import
+		source =
+				{
+				    ("Total Amount", NAMEOF('finance_transactions'[Total Amount]), 0),
+				    ("Total Fee Amount", NAMEOF('finance_transactions'[Total Fee Amount]), 1),
+				    ("Total Tax", NAMEOF('finance_transactions'[Total Tax]), 2),
+				    ("Total Transactions", NAMEOF('finance_transactions'[Total Transactions]), 3)
+				}
+
+	annotation PBI_Id = e0a47ecce2f64fac94bfcefbdf94bbef
+

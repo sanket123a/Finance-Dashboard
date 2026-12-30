@@ -1,0 +1,256 @@
+table finance_transactions
+	lineageTag: d2b63001-d56e-45d3-ab9e-aff727bf9aa3
+
+	/// Sums the transaction amount across the current report filters.
+	measure 'Total Amount' = SUM(finance_transactions[amount])
+		formatString: "₹"#,0.00
+		displayFolder: Core KPIs
+		lineageTag: 15a2d55f-b89d-4c84-b0d7-6f19f1cc8a02
+
+	/// Sums the fee amount collected across the current report filters.
+	measure 'Total Fee Amount' = SUM(finance_transactions[fee_amount])
+		formatString: "₹"#,0.00
+		displayFolder: Core KPIs
+		lineageTag: 7e4fe1bd-a3ad-4a96-82e2-1c6f2b51e29d
+
+	/// Sums the tax amount generated across the current report filters.
+	measure 'Total Tax' = SUM(finance_transactions[tax_amount])
+		formatString: "₹"#,0.00
+		displayFolder: Core KPIs
+		lineageTag: cccfd239-6e61-4b6d-a9c4-5cb4e63f7af4
+
+	/// Counts distinct transaction IDs across the current report filters.
+	measure 'Total Transactions' = DISTINCTCOUNT(finance_transactions[transaction_id])
+		formatString: #,0
+		displayFolder: Core KPIs
+		lineageTag: 1fdb18c4-43eb-4f0d-b43c-e3b2a0d5f7d1
+
+	/// Calculates average transaction value by dividing total amount by distinct transaction count.
+	measure 'Average Transaction Value' = DIVIDE([Total Amount], [Total Transactions])
+		formatString: "₹"#,0.00
+		displayFolder: Core KPIs
+		lineageTag: 44c6a03f-e55e-4e5e-93a7-4abcc34fb44f
+
+	/// Returns the selected KPI value: Total Amount, Total Fee Amount, Total Tax, or Total Transactions.
+	measure 'Dynamic Measure' =
+			SWITCH(
+			    SELECTEDVALUE('Measure Selector'[Measure], "Total Amount"),
+			    "Total Amount", [Total Amount],
+			    "Total Fee Amount", [Total Fee Amount],
+			    "Total Tax", [Total Tax],
+			    "Total Transactions", [Total Transactions],
+			    [Total Amount]
+			)
+		formatString: #,0.00
+		displayFolder: Dynamic
+		lineageTag: 6f4ec26a-4c89-4fd9-89ee-2f5a4b6ec53b
+
+	/// Shows the percentage change in total amount compared with the same period one year earlier.
+	measure 'Amount YoY Growth %' =
+			VAR CurrentAmount = [Total Amount]
+			VAR PreviousAmount = CALCULATE([Total Amount], DATEADD(calendar[date], -1, YEAR))
+			RETURN
+			    DIVIDE(CurrentAmount - PreviousAmount, PreviousAmount)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: YoY
+		lineageTag: 3fd0ed66-e0ef-4d32-a02e-95a3e1a3c6ad
+
+	/// Shows the percentage change in distinct transaction count compared with the same period one year earlier.
+	measure 'Transaction Volume YoY Growth %' =
+			VAR CurrentTransactions = [Total Transactions]
+			VAR PreviousTransactions = CALCULATE([Total Transactions], DATEADD(calendar[date], -1, YEAR))
+			RETURN
+			    DIVIDE(CurrentTransactions - PreviousTransactions, PreviousTransactions)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: YoY
+		lineageTag: 0d8a0a0f-0f3c-44ae-bcb6-c15f1fdc09a5
+
+	/// Calculates the percentage of distinct transactions with Success status.
+	measure 'Success Rate %' =
+			DIVIDE(
+			    CALCULATE([Total Transactions], finance_transactions[transaction_status] = "Success"),
+			    [Total Transactions]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Operational
+		lineageTag: 73e75735-4ce9-4cd0-84a5-b8cb3c5c8cbb
+
+	measure 'Dashboard Title' = " Finance Analysis"
+		displayFolder: Dynamic
+		lineageTag: de96cc85-9d27-4c71-8ac6-447d2f9aeed8
+
+	measure Month_Title = SELECTEDVALUE('dynamic measure'[Dynamic_Title]) & " by Month"
+		displayFolder: Dynamic
+		lineageTag: 4b6e0631-ad10-4602-ae3b-af37db047d7c
+
+	measure Status_Title = SELECTEDVALUE('dynamic measure'[Dynamic_Title]) & " by Transaction Status"
+		displayFolder: Dynamic
+		lineageTag: 14c9c264-5d41-43f1-83b3-a20d900d556b
+
+	measure Segement_Title = SELECTEDVALUE('dynamic measure'[Dynamic_Title]) & " by Segment"
+		displayFolder: Dynamic
+		lineageTag: 3d76f470-b98d-4681-9042-e26c802c93c0
+
+	measure State_Title = SELECTEDVALUE('dynamic measure'[Dynamic_Title]) & " by State"
+		displayFolder: Dynamic
+		lineageTag: 794513db-6f7b-439e-83a9-dd7ef90dcd2b
+
+	measure Gender_Title = SELECTEDVALUE('dynamic measure'[Dynamic_Title]) & " by Gender"
+		displayFolder: Dynamic
+		lineageTag: 1ca373e5-919e-4130-8823-e88c4a647d23
+
+	measure dynamic_year = SELECTEDVALUE('calendar'[year])
+		formatString: 0
+		displayFolder: Dynamic
+		lineageTag: 76880145-a17e-4f55-aa3c-a03220fa493e
+
+	measure dynamic_selected_mesaure = SELECTEDVALUE('dynamic measure'[Dynamic_Title])
+		displayFolder: Dynamic
+		lineageTag: 9424e0f2-0cea-4aa1-824b-4a3c522ad387
+
+	column transaction_id
+		dataType: string
+		lineageTag: 1a033fe7-74fa-4ab2-8021-6bcff756250c
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 57179266-b1f8-43bc-a1af-56f5fa87e1dc
+		summarizeBy: none
+		sourceColumn: transaction_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column account_id
+		dataType: string
+		lineageTag: 3b5a2f3b-cfc7-4d7d-8154-765fb3194ee9
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: 3e795fd2-6c7b-4a18-9359-650249c8435d
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_type
+		dataType: string
+		lineageTag: 84b31b0c-16d3-426c-a556-c3b90a770a91
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: 445ffdb0-0321-4653-9bfb-0875008d1b57
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_category
+		dataType: string
+		lineageTag: 20da94ef-ef2c-484b-8777-378cae5706dd
+		summarizeBy: none
+		sourceColumn: merchant_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: a2327718-3c1a-492f-b718-f4de4f0037d1
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fee_amount
+		dataType: double
+		lineageTag: def2dc3b-840a-4149-9e9d-010e6c79a47b
+		summarizeBy: sum
+		sourceColumn: fee_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tax_amount
+		dataType: double
+		lineageTag: c0825577-715a-4c97-a210-5d5cd4d0c607
+		summarizeBy: sum
+		sourceColumn: tax_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column currency
+		dataType: string
+		lineageTag: 9b8c6580-5dbc-485e-a9ba-780a62f3c922
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_status
+		dataType: string
+		lineageTag: f7f13881-1060-41e6-a62c-25fe9c74ba8d
+		summarizeBy: none
+		sourceColumn: transaction_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_fraud
+		dataType: string
+		lineageTag: ecd7c51d-7b7c-4b83-8613-a12f17b0d728
+		summarizeBy: none
+		sourceColumn: is_fraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a702f35-c287-4ba0-a2ae-d6ced309cc0e
+		summarizeBy: sum
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column reference_no
+		dataType: string
+		lineageTag: 993b1260-81db-4c14-a230-f5644fbefd37
+		summarizeBy: none
+		sourceColumn: reference_no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition finance_transactions = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\AI_Power_BI_Development\Data\finance_transactions.csv"), [Delimiter = ",", Columns = 15, Encoding = 65001]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"transaction_id", type text}, {"transaction_date", type text}, {"account_id", type text}, {"customer_id", type text}, {"transaction_type", type text}, {"channel", type text}, {"merchant_category", type text}, {"amount", type number}, {"fee_amount", type number}, {"tax_amount", type number}, {"currency", type text}, {"transaction_status", type text}, {"is_fraud", type text}, {"risk_score", Int64.Type}, {"reference_no", type text}}, "en-US"),
+				  #"Filled fee amount nulls" = let FeeAverage = List.Average(List.RemoveNulls(#"Changed column type"[fee_amount])) in Table.ReplaceValue(#"Changed column type", null, FeeAverage, Replacer.ReplaceValue, {"fee_amount"}),
+				  #"Parsed transaction date" = Table.TransformColumns(#"Filled fee amount nulls", {{"transaction_date", each if _ = null then null else Date.FromText(_, [Format = "dd-MM-yyyy", Culture = "en-GB"]), type date}}),
+				  #"Buffered rows for deduplication" = Table.Buffer(#"Parsed transaction date"),
+				  #"Removed duplicate transaction IDs" = Table.Distinct(#"Buffered rows for deduplication", {"transaction_id"})
+				in
+				  #"Removed duplicate transaction IDs"
+
+	annotation PBI_ResultType = Table
+

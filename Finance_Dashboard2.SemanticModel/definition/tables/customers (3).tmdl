@@ -1,0 +1,112 @@
+table 'customers (3)'
+	lineageTag: ab8cfaaf-5b7e-4d0e-9f32-386027fcec9c
+
+	column customer_id
+		dataType: string
+		lineageTag: ad6bdd28-83d7-4a94-a2a1-d90dd17641b5
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column fisrt_name
+		dataType: string
+		lineageTag: 2f7cc0a3-b0c1-4162-bbc2-5f08167214a9
+		summarizeBy: none
+		sourceColumn: fisrt_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column second_name
+		dataType: string
+		lineageTag: 3de205d4-4533-4b21-8d51-c6188accdd3a
+		summarizeBy: none
+		sourceColumn: second_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: 3eb4f234-39ff-4607-add9-7a8032183990
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_of_birth
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 66d9bec2-e222-4037-9993-39be41f53edc
+		summarizeBy: none
+		sourceColumn: date_of_birth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column city
+		dataType: string
+		lineageTag: 06519cbe-5eaa-4bc8-8655-2d73cbb3d542
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 788fdbdc-1946-4692-a9e6-fade53240ec2
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column occupation
+		dataType: string
+		lineageTag: 0a54901f-3574-42b2-b729-7cc14f34bece
+		summarizeBy: none
+		sourceColumn: occupation
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_segment
+		dataType: string
+		lineageTag: f897279f-79c8-47fa-95fe-0c07cdf57ef7
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column annual_income
+		dataType: double
+		lineageTag: c4176c81-a857-4020-b631-bb2150246b1d
+		summarizeBy: none
+		sourceColumn: annual_income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column join_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 12349af4-178d-4116-9ed3-5f7dc9834217
+		summarizeBy: none
+		sourceColumn: join_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'customers (3)' = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\AI_Power_BI_Development\Data\customers (3).csv"), [Delimiter = ",", Columns = 11, Encoding = 65001]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"customer_id", type text}, {"fisrt_name", type text}, {"second_name", type text}, {"gender", type text}, {"date_of_birth", type text}, {"city", type text}, {"state", type text}, {"occupation", type text}, {"customer_segment", type text}, {"annual_income", type number}, {"join_date", type text}}, "en-US"),
+				  #"Parsed customer dates" = Table.TransformColumns(#"Changed column type", {{"date_of_birth", each if _ = null then null else Date.FromText(_, [Format = "dd-MM-yyyy", Culture = "en-GB"]), type date}, {"join_date", each if _ = null then null else Date.FromText(_, [Format = "dd-MM-yyyy", Culture = "en-GB"]), type date}})
+				in
+				  #"Parsed customer dates"
+
+	annotation PBI_ResultType = Table
+
