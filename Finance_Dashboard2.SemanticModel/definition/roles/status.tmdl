@@ -1,0 +1,9 @@
+role status
+	modelPermission: read
+
+	tablePermission finance_transactions
+
+	tablePermission users2 = USERPRINCIPALNAME()=users2[user id]
+
+	annotation PBI_Id = d482f6b683094ebba2346eadcf7b156b
+

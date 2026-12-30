@@ -72,6 +72,19 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 178.59999084472656,
+            "y": 364
+          },
+          "nodeIndex": "users2",
+          "nodeLineageTag": "3db4a505-fbf5-425d-8af8-faaaf29cced2",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

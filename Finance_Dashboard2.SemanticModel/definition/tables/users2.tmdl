@@ -1,0 +1,39 @@
+table users2
+	isHidden
+	lineageTag: 3db4a505-fbf5-425d-8af8-faaaf29cced2
+
+	column 'user id'
+		dataType: string
+		isHidden
+		lineageTag: d4ffe91b-27a0-43c2-a404-09423fff1f33
+		summarizeBy: none
+		sourceColumn: user id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		isHidden
+		lineageTag: 4cd28928-7386-4f03-926c-d4cc0feb7bc3
+		summarizeBy: none
+		sourceColumn: Status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition users2 = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\AI_Power_BI_Development\Data\users2.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+				in
+				  #"Promoted headers"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

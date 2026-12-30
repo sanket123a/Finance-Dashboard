@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["customers (3)","finance_transactions","calendar"]
+annotation PBI_QueryOrder = ["customers (3)","finance_transactions","calendar","users2"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -18,6 +18,9 @@ ref table finance_transactions
 ref table calendar
 ref table 'Measure Selector'
 ref table 'dynamic measure'
+ref table users2
+
+ref role status
 
 ref cultureInfo en-IN
 
