@@ -1,9 +1,14 @@
 role status
 	modelPermission: read
 
-	tablePermission finance_transactions
+	tablePermission finance_transactions =
+			var currentuser=USERPRINCIPALNAME()
+						var isCEO=CALCULATE(COUNTROWS(users2),currentuser=users2[user id],users2[Status]="All")>0
+						var allowled_status=CALCULATETABLE(VALUES(users2[Status]),users2[user id]=currentuser)
+						RETURN
+						isCEO || finance_transactions[transaction_status] in allowled_status
 
-	tablePermission users2 = USERPRINCIPALNAME()=users2[user id]
+	tablePermission users2
 
 	annotation PBI_Id = d482f6b683094ebba2346eadcf7b156b
 
